@@ -1448,6 +1448,47 @@
     }
     /* Bàn phím: cùng phản hồi như rê chuột */
     .choice:focus-visible, .scn-tab:focus-visible, .pillar-pill:focus-visible, .layer-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    /* =====================================================================
+       v22: CHUẨN CHỮ TIẾNG VIỆT – chống dính dấu / dính chữ
+       Dấu chồng (ắ ổ ệ…) cần khoảng dòng rộng hơn tiếng Anh
+       ===================================================================== */
+    /* Tiêu đề lớn */
+    .hero h1, .hero h1 .it, .hero h1 .line2 { line-height: 1.2 !important; letter-spacing: -0.015em !important; }
+    .page-hero h1, .page-hero h1 .it, .page-hero h1 .kw { line-height: 1.25 !important; letter-spacing: -0.012em !important; }
+    .eco-title { line-height: 1.2 !important; }
+    .eco-title .l1 { line-height: 1.35 !important; letter-spacing: -0.005em !important; margin-bottom: 6px; }
+    .eco-title .l2, .eco-title .l2 .it { line-height: 1.18 !important; letter-spacing: -0.02em !important; }
+    .rule-big, .rule-big .it { line-height: 1.2 !important; letter-spacing: -0.01em !important; }
+    .cta-band h3, .cta-band h3 .it { line-height: 1.3 !important; letter-spacing: -0.01em !important; }
+    .page-hero h1 .kw { padding: .04em .3em .1em; margin: 0 .04em; display: inline-block; line-height: 1.2 !important; }
+
+    /* Tiêu đề mục & thẻ */
+    h2, h3, h4, .flow-head h2, .scn-top h2, .layer-content h3, .evidence-box h3, .scn-main h3, .support-grid h3, .res-body h3, .pillar-band, .flip-front h4, .s-body h4 {
+      line-height: 1.35 !important; letter-spacing: -0.005em !important;
+    }
+
+    /* Chữ nhỏ: không ép khít */
+    .tab-btn, .sos-link, .btn-primary, .btn-secondary, .btn-ghost, .btn-light, .layer-btn, .score-toggle, .help-link,
+    .seg-t, .seg-sub, .seg-s, .scn-tab .t, .scn-tab .t small, .pp-t, .pp-t small, .pp-s, .pp-i, .q-num, .q-state,
+    .logo-txt b, .logo-txt small, .layer-tag, .scn-no, .eyebrow, .sc-kicker, .crumb, .flip-hint, .fb-label, .lg-items, .ans-count {
+      line-height: 1.4 !important; letter-spacing: 0 !important;
+    }
+    .logo-txt b { line-height: 1.3 !important; }
+    .seg { gap: 3px; padding-top: 10px; padding-bottom: 10px; }
+    .scn-tab .t small, .pp-t small { margin-top: 2px; }
+    .kw { line-height: inherit; }
+    .flip-front h4 .kw, .ff-body .kw { display: inline-block; line-height: 1.3; padding: .05em .3em .1em; margin-right: .15em; }
+
+    /* Con số */
+    .ff-no, .scn-tab .n, .s-num, .zone-mini .zr { letter-spacing: 0 !important; }
+    .zone-mini .zr { line-height: 1.3 !important; }
+    .sc-progress b, #liveScoreNum, .res-score b { letter-spacing: -0.01em !important; line-height: 1 !important; }
+    .rule-head h3, footer h4, .s-body h4, .foot-links button, .s-en b, .s-en small { letter-spacing: 0 !important; line-height: 1.4 !important; }
+    .nw { white-space: nowrap; }
+    @media (max-width: 640px) { .flip-card { height: 150px; } }
+    @media (max-width: 380px) { .flip-card { height: 170px; } }
+    @media (max-width: 640px) { .q-scale { gap: 6px; padding: 5px; } .seg { padding: 8px 6px !important; min-height: 58px; } .seg-t { white-space: normal !important; font-size: 13px !important; line-height: 1.3 !important; } }
   </style>
 </head>
 <body>
@@ -1653,7 +1694,7 @@
       <div class="page-hero ph-guide" data-num="03">
         <div class="wrap">
           <div class="crumb"><a onclick="switchTab('tab-home')">Trang chủ</a> &nbsp;/&nbsp; <b>Cẩm nang 3K–3H</b></div>
-          <h1>Bộ quy tắc “3 <span class="kw kw-no">Không</span> – 3 <span class="kw kw-ask">Hỏi</span>”</h1>
+          <h1>Bộ quy tắc <span class="nw">“3 <span class="kw kw-no">Không</span></span> – <span class="nw">3 <span class="kw kw-ask">Hỏi</span>”</span></h1>
           <p>Bấm vào từng thẻ bài để lật xem cơ chế tâm lý đằng sau và quy trình đóng băng chứng cứ số.</p>
         </div>
       </div>
