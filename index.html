@@ -2143,10 +2143,15 @@
             </select>
 
             <label style="font-size: 13.5px; font-weight: 600; color: #0f172a;">Nội dung sự việc (Không cần ghi tên thật nếu chưa sẵn sàng):</label>
-            <textarea id="supMsg" rows="4" class="form-textarea" placeholder="Mô tả ngắn gọn tình huống bạn đang gặp phải..."></textarea>
+            <textarea id="supMsg" rows="4" maxlength="2000" class="form-textarea" placeholder="Mô tả ngắn gọn tình huống bạn đang gặp phải..."></textarea>
 
-            <button type="button" onclick="sendAnonymousTicket()" class="btn-primary" class-fix="1" style="width: 100%;">Gửi tín hiệu ẩn danh ngay</button>
-            <p class="demo-honest">Đây là bản chạy thử: tin nhắn <b>chưa được chuyển</b> tới thầy cô. Nếu bạn đang cần giúp ngay, hãy gọi <a target="_top" href="tel:111">111</a> hoặc gặp trực tiếp Phòng Tư vấn tâm lý của trường.</p>
+            <label for="supContact" style="font-size: 13.5px; font-weight: 600; color: #0f172a;">Cách để thầy cô liên hệ lại <span style="font-weight: 500; color: var(--muted);">(không bắt buộc)</span>:</label>
+            <input id="supContact" type="text" maxlength="120" class="form-input" placeholder="VD: lớp 11A2, Zalo/email… – bỏ trống nếu muốn ẩn danh hoàn toàn" autocomplete="off" />
+            <input id="supWebsite" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;" />
+
+            <button type="button" id="supSendBtn" onclick="sendAnonymousTicket()" class="btn-primary" class-fix="1" style="width: 100%;">Gửi tín hiệu ẩn danh ngay</button>
+            <p id="supLiveNote" class="demo-honest" style="display: none;">🔒 Tin nhắn được gửi thẳng tới Phòng Tư vấn học đường. Trang không lưu tên, tài khoản hay vị trí của bạn. Nếu đang gặp nguy hiểm ngay lúc này, hãy gọi <a target="_top" href="tel:111">111</a>.</p>
+            <p id="supDemoNote" class="demo-honest">Đây là bản chạy thử: tin nhắn <b>chưa được chuyển</b> tới thầy cô. Nếu bạn đang cần giúp ngay, hãy gọi <a target="_top" href="tel:111">111</a> hoặc gặp trực tiếp Phòng Tư vấn tâm lý của trường.</p>
             <div id="ticketReceipt" style="display: none; margin-top: 14px; padding: 14px; border-radius: 12px; background: #ecfdf5; border: 1.5px solid #10b981; font-size: 13.5px; color: #065f46;"></div>
           </div>
         </div>
@@ -2262,6 +2267,13 @@
   </footer>
 
   <script>
+    // =====================================================================
+    // ⚙️ CẤU HÌNH HÒM THƯ "LẮNG NGHE TEEN SỐ"
+    // Dán địa chỉ Web App của Google Apps Script (kết thúc bằng /exec) vào giữa hai dấu ngoặc kép.
+    // Để trống "" = chế độ chạy thử (tin nhắn KHÔNG được gửi đi).
+    // =====================================================================
+    const SUPPORT_ENDPOINT = "https://script.google.com/macros/s/AKfycbydDoYClHt0J8x6uEuAGv9LJFk_5znkT_KWjfghrKkgNgXemn0fH4f9KLrKZjjpSPgILA/exec";
+
     // 1. ĐIỀU HƯỚNG TABS RIÊNG LẺ (CHỈ HIỆN TAB ĐƯỢC CHỌN)
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -2627,8 +2639,13 @@
     // 4. KÊNH ẨN DANH
     function sendAnonymousTicket() {
       const zone = document.getElementById("supZone").value;
-      const msg = document.getElementById("supMsg").value.trim();
       const ta = document.getElementById("supMsg");
+      const msg = ta.value.trim();
+      const contactEl = document.getElementById("supContact");
+      const contact = contactEl ? contactEl.value.trim() : "";
+      const hp = document.getElementById("supWebsite");
+      const btn = document.getElementById("supSendBtn");
+      const receipt = document.getElementById("ticketReceipt");
       let err = document.getElementById("supErr");
       if (!err) { err = document.createElement("p"); err.id = "supErr"; err.className = "form-err"; ta.insertAdjacentElement("afterend", err); }
       if (!msg) {
@@ -2640,12 +2657,56 @@
       }
       err.style.display = "none";
       ta.classList.remove("is-invalid");
-      const code = "MH-2026-" + Math.floor(100 + Math.random() * 900);
-      const receipt = document.getElementById("ticketReceipt");
-      receipt.style.display = "block";
-      receipt.innerHTML = `💙 <strong>Cảm ơn bạn đã dũng cảm chia sẻ.</strong><br/>Lưu ý: đây là <strong>bản chạy thử</strong> nên tin nhắn (${zone}) <strong>chưa được gửi tới thầy cô</strong>. Nếu bạn đang cần giúp, hãy gọi ngay <a target="_top" href="tel:111"><strong>111</strong></a> (miễn phí, 24/7) hoặc gặp trực tiếp Phòng Tư vấn tâm lý nhà Trường. Bạn không phải đối mặt một mình.`;
-      document.getElementById("supMsg").value = "";
+
+      const code = "MH-" + new Date().getFullYear() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+
+      // Chưa cấu hình hòm thư → chế độ chạy thử, nói rõ là chưa gửi
+      if (!SUPPORT_ENDPOINT) {
+        receipt.style.display = "block";
+        receipt.innerHTML = `💙 <strong>Cảm ơn bạn đã dũng cảm chia sẻ.</strong><br/>Lưu ý: đây là <strong>bản chạy thử</strong> nên tin nhắn (${zone}) <strong>chưa được gửi tới thầy cô</strong>. Nếu bạn đang cần giúp, hãy gọi ngay <a target="_top" href="tel:111"><strong>111</strong></a> (miễn phí, 24/7) hoặc gặp trực tiếp Phòng Tư vấn tâm lý nhà Trường. Bạn không phải đối mặt một mình.`;
+        ta.value = "";
+        return;
+      }
+
+      btn.disabled = true;
+      const oldLabel = btn.textContent;
+      btn.textContent = "Đang gửi…";
+      receipt.style.display = "none";
+
+      const payload = JSON.stringify({ code, zone, message: msg, contact, website: hp ? hp.value : "" });
+      const ctrl = ("AbortController" in window) ? new AbortController() : null;
+      const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 20000);
+
+      fetch(SUPPORT_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: payload,
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(() => {
+        clearTimeout(timer);
+        receipt.style.display = "block";
+        receipt.innerHTML = `💙 <strong>Thầy cô đã nhận được tín hiệu của bạn.</strong><br/>Mã phiếu: <strong>#${code}</strong> — bạn có thể ghi lại mã này để thầy cô nhận ra khi bạn chủ động liên hệ.<br/>${contact ? "Phòng Tư vấn học đường sẽ liên hệ lại với bạn theo cách bạn đã để lại." : "Bạn đã chọn ẩn danh hoàn toàn. Khi sẵn sàng, bạn có thể gặp Phòng Tư vấn học đường và đọc mã phiếu."}<br/>Nếu đang gặp nguy hiểm ngay lúc này, hãy gọi <a target="_top" href="tel:111"><strong>111</strong></a> (miễn phí, 24/7). Bạn không phải đối mặt một mình.`;
+        ta.value = "";
+        if (contactEl) contactEl.value = "";
+      }).catch(() => {
+        clearTimeout(timer);
+        err.innerHTML = "Chưa gửi được — có thể mạng đang yếu. Nội dung của bạn vẫn còn nguyên, hãy thử bấm gửi lại. Nếu cần giúp ngay, gọi <a target=\"_top\" href=\"tel:111\">111</a>.";
+        err.style.display = "block";
+      }).finally(() => {
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      });
     }
+
+    // Hiện đúng ghi chú theo chế độ (đã kết nối / chạy thử)
+    (function initSupportMode() {
+      const live = !!SUPPORT_ENDPOINT;
+      const d = document.getElementById("supDemoNote");
+      const l = document.getElementById("supLiveNote");
+      if (d) d.style.display = live ? "none" : "block";
+      if (l) l.style.display = live ? "block" : "none";
+    })();
 
     // 5. GẮN LINK GOOGLE FORMS & HEYZINE
     function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
